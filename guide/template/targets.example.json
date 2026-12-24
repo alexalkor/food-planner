@@ -1,0 +1,43 @@
+{
+  "current": {
+    "from": null,
+    "reason": "Not set yet. Agree with Claude in chat once profile.json is filled in.",
+    "daily": {
+      "kcal": null,
+      "p": null,
+      "c": null,
+      "f": null,
+      "fiber": null,
+      "sugar": null,
+      "satfat": null,
+      "salt": null,
+      "water_ml": null,
+      "iron": null,
+      "calcium": null,
+      "magnesium": null,
+      "potassium": null,
+      "vitd": null,
+      "b12": null,
+      "folate": null,
+      "vitc": null
+    }
+  },
+  "history": [],
+  "reference_adult": {
+    "note": "Starting points for adults from EFSA dietary reference values (protein 0.83 g/kg is the population reference intake; total water includes water from food) and WHO guidance. Confirm against your own profile before using. Units as in the log: g, mg, ug.",
+    "fiber": 25,
+    "salt_max": 5,
+    "satfat_max_pct_energy": 10,
+    "sugar_free_max_pct_energy": 10,
+    "potassium": 3500,
+    "vitd": 15,
+    "b12": 4,
+    "folate": 330,
+    "calcium": 950,
+    "iron": {"male": 11, "female": 16},
+    "magnesium": {"male": 350, "female": 300},
+    "vitc": {"male": 110, "female": 95},
+    "protein_g_per_kg": 0.83,
+    "total_water_l": {"male": 2.5, "female": 2.0}
+  }
+}

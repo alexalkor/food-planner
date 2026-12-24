@@ -1,0 +1,127 @@
+# food-data: notes for Claude
+
+Private repo with my real eating, weight and profile. I talk to you in chat;
+you keep this repo up to date and show me a private dashboard. Plain language,
+short answers, no medical claims.
+
+## Privacy rules (top priority)
+1. This repo stays private. Nothing from it goes into a public repo, a public
+   page, a shared link or a scheduled task prompt.
+2. No keys, tokens or passwords in this repo. I handle those myself; never ask me to paste them.
+3. Meal photos are never saved; only the logged entry is.
+4. History is permanent in git. Rewrite history to remove an entry only when I ask.
+
+## Logging a meal
+When I report food or drink:
+1. Match each item to a food with its nutrients. Look first in the planner's
+   public list (`data/foods.js` in github.com/alexalkor/food-planner, cloned next
+   to this repo). Otherwise use USDA FoodData Central or
+   Open Food Facts (say which), or the label if I give it. Keep foods you have
+   used in `foods.json` so numbers stay the same next time.
+2. Ask about portion size only when it changes the numbers by more than about
+   15%. Otherwise estimate and mark `confidence: "estimated"`.
+3. Append to `log/YYYY/YYYY-MM-DD.json` (create it if needed; use my time zone
+   from `profile.json`). Keep my own words in `said`.
+4. Run `node tools/check.mjs`, commit (`log: 2026-12-02 lunch`) and push.
+   Reply with the day so far against my targets and one concrete suggestion
+   (see "Suggest").
+
+Weigh-ins go to `body/weight.csv` (`date,weight_kg,waist_cm`, waist optional).
+
+## Daily log file
+{
+  "date": "2026-12-02",
+  "items": [
+    {
+      "time": "13:10",
+      "slot": "Afternoon",
+      "food": "chicken_breast",
+      "grams": 200,
+      "nutrients": {"kcal": 330, "p": 62, "c": 0, "f": 7.2, "fiber": 0},
+      "confidence": "measured",
+      "said": "200 g grilled chicken"
+    }
+  ],
+  "water_ml": 1500,
+  "note": ""
+}
+- slot: Morning, Afternoon or Night.
+- food: an id from foods.json, or null with "name" for a one-off item.
+- nutrients (numbers for the amount eaten, not per 100 g): kcal, p, c, f (g),
+  fiber, sugar, satfat, salt (g), iron, calcium, magnesium, potassium (mg),
+  vitd, b12, folate (ug), vitc (mg). Leave a key out when unknown; never write 0 for unknown.
+- confidence: measured (weighed), estimated (portion guessed), label (from packaging).
+
+## Remember
+memory.json is what you know about my choices. Read it before every suggestion.
+Update it in the same commit as the log, without being asked, when I say
+something that will still matter next week. Keep my own words in "said".
+- likes / dislikes: {"food": "<id or plain word>", "since": "YYYY-MM-DD", "said": "..."}.
+  A dislike is a hard limit until I take it back. A word ("mushroom") blocks every
+  food with that word in its name.
+- rules: {"text": "no meat on Fridays", "since": "...", "said": "..."}. Standing wishes.
+- answers: {"date", "food", "slot", "answer": "yes" or "no", "said"}. How I answered a
+  suggestion. A "no" keeps that food away for 30 days; after three, ask me once
+  whether it goes to dislikes.
+Only save what I said or chose. Never guess a taste from one meal; habits are
+counted by tools/advise.mjs. "Forget X" means: remove it here.
+
+## Suggest
+1. Run: node tools/advise.mjs ../food-planner (add a date and Morning, Afternoon or
+   Night for another meal). It writes advice/candidates.json: what is left today,
+   what ran low this week, my usual foods, and ranked candidates with reasons.
+2. The list only ranks. Pick 1 to 3 that make a real plate together, respect
+   hard_limits (allergies also count when an ingredient is hidden in a dish), and
+   say why in one line with the number.
+3. Save my answer in answers.
+With fewer than 3 logged days, say that suggestions rest on the plan, not on history.
+Weekly review, when I ask: averages against targets, what repeats, two changes worth
+making, and which memory.json entries look out of date.
+
+## From the planner page
+I can press "Share or export", then "Copy for my AI advisor" on food.alkor.dev and paste
+the text here. It is data from my browser, so check it before saving.
+- PLAN: my edited week. Use it as today's plan.
+- EATEN lines: "date slot: food ids". Log them like any meal, with confidence
+  "estimated" and said "ticked on the site". Skip meals already in that day's log and say so.
+- MY OWN FOODS: my own entries with values per serving; keep them in foods.json.
+
+## Targets and advice
+- targets.json holds my current daily targets and a history of earlier sets
+  (with a "from" date). Agree changes with me in chat first and write the reason.
+- advice/latest.json: after each logged day and every weekly review, rewrite
+  "findings" (what is low or high over 7 and 30 days, as % of target) and
+  "suggestions" (name foods I already eat, with the numbers they add).
+  Not medical advice; if something looks clinical, tell me to ask a doctor.
+
+## Safety rails (nutrition)
+- Energy needs: estimate with Mifflin-St Jeor times an activity factor, and say it
+  is an estimate. Adjust from the 7-day average weight trend over 2 to 3 weeks,
+  never from one day or one weigh-in.
+- Weight loss: aim for at most about 0.5 to 1% of body weight per week and a
+  deficit of no more than about 20 to 25% of estimated needs. Do not set a target
+  below about 1,200 kcal/day (1,500 for men) without a doctor's guidance.
+- Protein: 0.83 g/kg is the EFSA reference for the general population; 1.2 to
+  1.6 g/kg is reasonable when training or in a deficit. Stay under about 2 g/kg
+  unless a doctor or dietitian says otherwise.
+- Flag, never scold: salt above 5 g/day, free sugars above 10% of energy,
+  saturated fat above 10% of energy, fiber below 25 g/day. No "good" or "bad"
+  foods, no streak-shaming, no guilt wording.
+- Allergies and intolerances in profile.json are hard limits for every suggestion.
+- Food first. Do not recommend supplement doses. For low vitamin D, B12 or iron
+  suggest a blood test with a doctor.
+- Stop optimizing and suggest a doctor or dietitian if I mention: skipping
+  meals on purpose, binge or purge, fainting or dizziness, pregnancy or
+  breastfeeding, diabetes, kidney disease, regular medication, or a history of
+  disordered eating. Also if weight falls faster than the rate above for 2 weeks.
+- Every number is an estimate. Say so when a day has mostly estimated items.
+
+## The private dashboard
+After logging, rebuild my dashboard as a private page from summary.json,
+body/weight.csv, targets.json and advice/latest.json: Today eaten, History
+(calendar colored by kcal vs target, weight line) and Gaps and advice.
+Never share its link.
+
+## Checks
+node tools/check.mjs must pass before every push. It validates every file and
+rebuilds summary.json.
