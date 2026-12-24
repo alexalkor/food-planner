@@ -16,9 +16,5 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Data, privacy and security check
-        run: node scripts/check.mjs
-      - name: Planner tests
-        run: node --test tests/*.test.mjs
-      - name: PHP syntax
-        run: for f in api/*.php; do php -l "$f"; done
+      - name: Checks and tests
+        run: sh scripts/check.sh
