@@ -1,0 +1,10 @@
+# Old-style Order/Deny on purpose: on some shared hosts a parent .htaccess
+# sets "Satisfy Any", which overrides the newer "Require all denied".
+<Files "config.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+<Files "*.json">
+    Order Allow,Deny
+    Deny from all
+</Files>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Food planner and advisor · food.alkor.dev</title>
+<meta name="description" content="Plan a week of meals, see calories and macros at a glance, and get suggestions you can apply with one click. Free, no account, your plan stays in your browser.">
+<meta name="theme-color" content="#16141b">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<!-- Scripts are files only (no inline code), so the Content-Security-Policy can allow scripts from this site alone. -->
+<script src="js/boot.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the plan</a>
+<div class="shade" id="shade" hidden></div>
+<aside class="side" id="side"></aside>
+<div class="page" id="page">
+  <header class="bar">
+    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="side"></button>
+    <div class="ask" id="ask">
+      <form class="ask-row" id="askForm" role="search">
+        <span class="ask-icon" id="askIcon"></span>
+        <input id="askInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="600"
+          role="combobox" aria-expanded="false" aria-controls="askPanel" aria-autocomplete="list">
+        <kbd class="ask-key" id="askKey">/</kbd>
+        <button class="btn main" id="askBtn" type="button"></button>
+      </form>
+      <div class="ask-panel" id="askPanel" hidden></div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="notice"></div>
+    <div id="view"></div>
+    <footer class="foot" id="foot"></footer>
+  </main>
+</div>
+<div class="toasts" id="toasts" role="region" aria-label="Messages" aria-live="polite"></div>
+<noscript>This planner runs in your browser and needs JavaScript.</noscript>
+<script src="js/start.js"></script>
+</body>
+</html>

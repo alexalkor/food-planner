@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Build your own food advisor · food.alkor.dev</title>
+<meta name="description" content="How to set up a chat-driven food advisor: Claude keeps your intake in a private repo, you see it in a private dashboard. No personal data on this site.">
+<script src="../js/boot.js"></script>
+<style>
+  main{max-width:46rem;margin:0 auto;padding:2rem 1.15rem 4rem;font-size:1rem;line-height:1.6;}
+  h1{margin:1.25rem 0 .75rem;} h2{font-size:1.3rem;margin:2.75rem 0 .5rem;} p{margin:.6rem 0;}
+  .lead{font-size:1.1rem;color:var(--soft);max-width:38rem;}
+  main ul{list-style:disc;padding-left:1.3rem;margin:.6rem 0;} li{margin:.35rem 0;}
+  code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.86em;} code{background:var(--raised);border-radius:5px;padding:.1em .35em;}
+  pre{background:var(--board);border:1px solid var(--line);border-radius:12px;padding:1rem;overflow-x:auto;line-height:1.55;margin:.75rem 0;white-space:pre;}
+  .block{position:relative;} .copy{position:absolute;top:.5rem;right:.5rem;}
+  .note{background:var(--tint);border-radius:12px;padding:.85rem 1.1rem;margin:1.25rem 0;}
+  main table{border-collapse:collapse;width:100%;min-width:0;table-layout:auto;margin:.75rem 0;font-size:.95rem;} main tr > *{border:0;border-bottom:1px solid var(--line);width:auto;padding:.55rem .75rem .55rem 0;overflow-wrap:anywhere;text-align:left;vertical-align:top;} main th{color:var(--soft);font-weight:500;}
+  main footer{margin-top:3rem;color:var(--soft);font-size:.875rem;}
+</style>
+</head>
+<body>
+<main id="main">
+<p><a href="../">Back to the planner</a></p>
+<h1>Build your own food advisor</h1>
+<p class="lead">The planner only knows what is on its page. An advisor of your own remembers what you eat, what you like and what you turned down, and suggests your next meal from that. It takes a private repo and a Claude project. Your data never touches alkor.dev.</p>
+
+<h2>What you get</h2>
+<ul>
+  <li><b>You chat</b> with Claude: "lunch: 200 g chicken, 150 g rice, salad". Claude looks up the nutrients and writes the entry.</li>
+  <li><b>A private repo</b> is the memory: what you ate, likes and dislikes, your answers to suggestions, targets and weight. Every change is a small commit you can undo.</li>
+  <li><b>Suggestions from your own history</b>: what is left today, what ran low this week, what you usually eat at this meal, minus anything you said no to.</li>
+  <li><b>A private dashboard</b> (only you) shows today's intake, history and weight, and your gaps with suggestions.</li>
+  <li><b>The planner</b> stays the place to look at and move things around. One button copies your week for your advisor.</li>
+</ul>
+<div class="note"><b>Public vs private.</b> Only the plan can be public. What you ate, your weight and your profile stay in the private repo. If you host a plan page, keep that repo separate from the private one: a web server publishes everything in the repo it deploys.</div>
+
+<h2>1. No Claude? Use the planner as it is</h2>
+<p>Open <a href="../">food.alkor.dev</a>, type a food in the search field to add it, or type a question and press <b>Ask AI</b>. The suggestions under each day are worked out in your browser. Ask AI sends your question and the plan on screen to Google Gemini, so don't type personal details. Your edits stay in your browser.</p>
+
+<h2>2. Make a private repo for your data</h2>
+<p>Create a <b>private</b> GitHub repo, for example <code>food-data</code>. Download the starter files and add them with these names:</p>
+<table>
+<tr><th>Download</th><th>Save as</th></tr>
+<tr><td><a href="template/CLAUDE.txt" download>CLAUDE.txt</a></td><td><code>CLAUDE.md</code> (instructions for Claude)</td></tr>
+<tr><td><a href="template/profile.example.json" download>profile.example.json</a></td><td><code>profile.json</code></td></tr>
+<tr><td><a href="template/targets.example.json" download>targets.example.json</a></td><td><code>targets.json</code></td></tr>
+<tr><td><a href="template/memory.example.json" download>memory.example.json</a></td><td><code>memory.json</code> (likes, dislikes, your answers)</td></tr>
+<tr><td><a href="template/advice-latest.example.json" download>advice-latest.example.json</a></td><td><code>advice/latest.json</code></td></tr>
+<tr><td><a href="template/weight.example.csv" download>weight.example.csv</a></td><td><code>body/weight.csv</code></td></tr>
+<tr><td><a href="template/advise.mjs" download>advise.mjs</a></td><td><code>tools/advise.mjs</code> (ranks ideas for the next meal)</td></tr>
+<tr><td><a href="template/check.mjs" download>check.mjs</a></td><td><code>tools/check.mjs</code> (needs Node 18+, no packages)</td></tr>
+</table>
+<p>Create an empty <code>log/</code> folder too. Layout:</p>
+<div class="block"><button class="copy btn small" type="button">Copy</button><pre>food-data/
+  CLAUDE.md          instructions for Claude
+  profile.json       height, birth year, sex, activity, goal, allergies
+  targets.json       daily targets, with the date each set started and why
+  memory.json        likes, dislikes, standing wishes, answers to suggestions
+  body/weight.csv    date,weight_kg,waist_cm
+  log/2026/2026-12-02.json   one file per day
+  advice/latest.json Claude's current findings and suggestions
+  summary.json       built by tools/check.mjs
+  tools/advise.mjs   ranks ideas for the next meal from all of the above
+  tools/check.mjs    validates every file, rebuilds summary.json</pre></div>
+
+<h2>3. Set up Claude</h2>
+<p>Create a Claude project for food. Attach the private repo and the public <code>alexalkor/food-planner</code> (or your own copy of it) for the food list. Paste this into the project instructions, so Claude reads the rules in <code>CLAUDE.md</code> every time:</p>
+<div class="block"><button class="copy btn small" type="button">Copy</button><pre>You are my food advisor. My data lives in the private GitHub repo attached
+to this project. Read CLAUDE.md in that repo before every task and follow it.
+Log what I report, remember what I like, dislike and turn down, keep targets
+and advice up to date, commit every change, and rebuild my private dashboard
+after logging. Suggest from my history, not in general. Be brief and practical.
+Privacy comes first: never copy anything from the repo into a public place.
+This is not medical advice.</pre></div>
+<p>Then tell Claude your height, birth year, sex, activity level and goal. It fills in <code>profile.json</code> and proposes targets. The starter <code>targets.json</code> lists reference values for adults (EFSA and WHO) to begin from.</p>
+
+<h2>4. Talk to it</h2>
+<pre>breakfast: oats 60 g, milk 200 ml, a pear
+lunch: 200 g grilled chicken, rice, big salad with olive oil
+water 1.5 L today
+weight 80.2
+how am I doing this week?
+what should I have for dinner?
+not salmon, I had enough of it lately
+I don't like mushrooms, remember that
+what do you remember about me?</pre>
+<p>Claude replies with the day so far against your targets and one concrete suggestion. Say yes or no: both are remembered.</p>
+<p>Planned your week on the site? Open <b>Share or export</b>, press <b>Copy for my AI advisor</b> and paste it into the chat. Meals you ticked as eaten go into your log.</p>
+
+<h2>What gets tracked</h2>
+<p>Per item: kcal, protein, carbs, fat, fiber, sugar, saturated fat, salt, iron, calcium, magnesium, potassium, vitamin D, B12, folate, vitamin C. Each entry says whether the portion was <code>measured</code>, <code>estimated</code> or read from the <code>label</code>, so you can see how solid the numbers are. Claude keeps your own words next to each entry so a wrong guess can be fixed later.</p>
+
+<h2>Privacy notes</h2>
+<ul>
+  <li>Keep the data repo private and never add collaborators you don't trust. Git history is permanent; removing an entry for good means rewriting history.</li>
+  <li>Don't paste keys or passwords into the chat or the repo.</li>
+  <li>The private dashboard is a private page; don't share its link.</li>
+  <li>If you use Ask AI on the public planner, the plan on screen and your question go to Google.</li>
+  <li>Nutrient values are estimates. This is not medical advice; see a doctor for anything clinical.</li>
+</ul>
+
+<footer>Part of <a href="https://alkor.dev">alkor.dev</a>. Starter files are free to copy and change.</footer>
+</main>
+<script src="copy.js"></script>
+</body>
+</html>

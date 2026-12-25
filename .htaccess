@@ -1,0 +1,16 @@
+# --- Hide repo/dev files (notes, git metadata) from visitors ---
+<FilesMatch "(\.md|\.yml|\.gitignore|\.editorconfig)$">
+  # Old-style Order/Deny on purpose: on some shared hosts a parent .htaccess
+  # sets "Satisfy Any", which overrides the newer "Require all denied".
+  Order Allow,Deny
+  Deny from all
+</FilesMatch>
+
+# --- Security headers (ignored if the host has no mod_headers) ---
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Strict-Transport-Security "max-age=15552000"
+</IfModule>
